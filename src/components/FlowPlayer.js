@@ -40,19 +40,19 @@ const examples = {
       ['stock', 'Stock', 'box', 'The sale is open and inventory is available. The order can go ahead.'],
       ['order', 'Order', 'mysql', 'The checkout service saves the accepted order in MySQL.'],
     ] },
-    { name: 'Sold out', steps: [
+    { name: 'Sold out', soldOut: true, steps: [
       buy, session,
       ['stock', 'No stock', 'box', 'No units remain. Checkout stops at the inventory check, before an order reaches MySQL.'],
     ] },
   ],
   'smart-parking': [
-    { name: 'Visitor', steps: [
+    { name: 'Visitor', muted: ['permit'], steps: [
       ['scan', 'Scan', 'gate', 'The gate scans the visitor’s QR code and updates lot occupancy on entry.'],
       ['exit', 'Exit', 'payment', 'At exit, the payment service calculates the parking fee for the visit.'],
       ['tickets', 'Tickets', 'ticket', 'The payment service checks for unpaid tickets before the visitor leaves.'],
       ['balance', 'Balance', 'payment', 'The payment service includes any unpaid tickets and applies the visitor’s voucher.'],
     ] },
-    { name: 'Permit holder', steps: [
+    { name: 'Permit holder', muted: ['phone', 'scan', 'exit', 'tickets', 'balance', 'ticket', 'payment'], steps: [
       ['permit', 'Validate permit', 'permit', 'The gate checks the campus parking permit for a student or staff member.'],
       ['permit', 'Enter lot', 'gate', 'A valid permit grants entry. The gate updates occupancy without a visitor checkout.'],
     ] },
@@ -83,7 +83,7 @@ export function FlowPlayer({ id, title, children }) {
   const [status, setStatus] = useState('playing');
   const [inView, setInView] = useState(false);
   const steps = variants[variant].steps;
-  const [edge, , target] = steps[index];
+  const [edge, name, target] = steps[index];
 
   useEffect(() => {
     if (!window.IntersectionObserver) {
@@ -127,7 +127,7 @@ export function FlowPlayer({ id, title, children }) {
           ))}
         </div>
       )}
-      <ActiveStep.Provider value={{ edge, target, frame: variant + '-' + index }}>
+      <ActiveStep.Provider value={{ edge, name, target, scenario: variants[variant], frame: variant + '-' + index }}>
         {children}
       </ActiveStep.Provider>
       <div className="trace" role="group" aria-label={title + ' steps'}>

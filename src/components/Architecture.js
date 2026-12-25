@@ -14,12 +14,16 @@ const ink = {
 // Each arrow follows a quadratic curve. Rotate its head to match the end tangent.
 const Arrow = ({ edge, from, via, to, color = 'blue', dashed, label, at }) => {
   const active = useContext(ActiveStep);
+  const { scenario } = active;
+  if (scenario.soldOut && edge === 'order') return null;
   const path = `M${from} Q${via} ${to}`;
   const [x, y] = to;
   const angle = Math.atan2(y - via[1], x - via[0]) * 180 / Math.PI;
-  const stroke = ink[color][0];
+  const call = edge === active.edge && edge === 'request';
+  const stroke = ink[call && active.name === 'Timeout' ? 'red' : color][0];
   return (
-    <g fill="none" stroke={stroke} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+    <g opacity={scenario.muted?.includes(edge) ? .3 : 1}
+      fill="none" stroke={stroke} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
       <path d={path} strokeDasharray={dashed ? '6 7' : undefined} />
       {edge === active.edge && (
         <g key={active.frame} aria-hidden="true">
@@ -29,24 +33,29 @@ const Arrow = ({ edge, from, via, to, color = 'blue', dashed, label, at }) => {
         </g>
       )}
       <path d="M-11 -5Q-6 -2 0 0L-10 6" transform={`translate(${x} ${y}) rotate(${angle})`} />
-      {label && <text className="edge-label" x={at[0]} y={at[1]} fill={stroke}>{label}</text>}
+      {label && <text className="edge-label" x={at[0]} y={at[1]} fill={stroke}>{call ? active.name : label}</text>}
     </g>
   );
 };
 
 const Item = ({ art, x, y, color, title, sub, scale = 1, gap = 63, mark }) => {
-  const { target } = useContext(ActiveStep);
+  const { target, scenario } = useContext(ActiveStep);
+  const empty = scenario.soldOut && art === 'box';
+  const skipped = scenario.soldOut && art === 'mysql';
+  const accent = ink[empty ? 'red' : color][1];
   return (
     <g transform={`translate(${x} ${y})`}>
       {art === target && (
-        <ellipse cx="0" cy="0" rx={59 * scale} ry={47 * scale} fill={ink[color][1]} opacity=".46" />
+        <ellipse cx="0" cy="0" rx={59 * scale} ry={47 * scale} fill={accent} opacity=".46" />
       )}
-      <Drawing name={art} x={0} y={0} scale={scale} />
+      <g opacity={skipped || scenario.muted?.includes(art) ? .36 : 1}>
+        <Drawing name={empty ? 'emptyBox' : art} x={0} y={0} scale={scale} />
+      </g>
       <g transform={`translate(0 ${gap})`}>
         <path d={`M${-mark / 2} -6 Q-4 -4 ${mark / 2} -8 l-3 10 Q-4 1 ${-mark / 2 - 3} 4Z`}
-          fill={ink[color][1]} />
+          fill={accent} />
         <text className="item-label">{title}</text>
-        <text className="item-detail" y="22">{sub}</text>
+        <text className="item-detail" y="22">{empty ? 'Sold out' : skipped ? 'No order saved' : sub}</text>
       </g>
     </g>
   );

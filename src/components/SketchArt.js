@@ -145,15 +145,15 @@ const Store = () => (
   </g>
 );
 
-const Box = () => (
+const Box = ({ empty }) => (
   <g transform="rotate(-5 60 42)">
     <path d="M18 23L59 6l44 13-1 43-39 16-45-13Z" fill="#ffdda0"/>
     <path d="M63 38l40-19-1 43-39 16Z" fill="#ffba65"/>
     <path d="M18 23l45 15M38 15l44 14-.5 14 9-4 .5-14L48 11Z" fill="#fff6d1"/>
     <path d="M28 42l21 6v14l-21-6Z" fill="white"/>
     <path d="M34 47v7m4-6v7m5-5v6" strokeWidth="1.5"/>
-    <circle cx="96" cy="63" r="16" fill="#98e6b7"/>
-    <path d="M88 63l6 6 10-13" strokeWidth="3.4"/>
+    <circle cx="96" cy="63" r="16" fill={empty ? '#ff9f90' : '#98e6b7'}/>
+    <path d={empty ? 'M90 57l12 12m0-12L90 69' : 'M88 63l6 6 10-13'} strokeWidth="3.4"/>
     <path d="M12 14L6 9m7 16H3m102-11 7-8" stroke="#c47a20"/>
   </g>
 );
@@ -282,6 +282,7 @@ const drawings = {
   filter: Filter, price: Price, cards: Cards, rank: Rank,
   permit: Permit, phone: Phone, gate: Gate, ticket: Ticket, payment: Payment,
   laptop: Laptop, servers: Servers, store: Store, box: Box,
+  emptyBox: () => <Box empty />,
   registry: () => <Database color="#c1b0ff" shade="#e6dfff" />,
   redis: () => <Database color="#ff9c90" shade="#ffdbce" />,
   mysql: () => <Database color="#83cafa" shade="#d4edff" />,

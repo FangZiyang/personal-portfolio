@@ -142,6 +142,10 @@ test('the sold-out path skips persistence and a permit holder skips visitor paym
   const sale = example('Flash Sale');
   fireEvent.click(sale.getByRole('button', {name: 'Sold out'}));
   expect(sale.queryByRole('button', {name: 'Order'})).toBeNull();
+  expect(sale.getByRole('img', { name: /Spring Boot checks/ })).toHaveTextContent('No order saved');
+  expect(sale.getByRole('img', { name: /Spring Boot checks/ })).not.toHaveTextContent('In stock');
+  fireEvent.click(sale.getByRole('button', {name: 'In stock'}));
+  expect(sale.getByRole('img', { name: /Spring Boot checks/ })).toHaveTextContent('Save the order');
   const parking = example('Smart Parking');
   fireEvent.click(parking.getByRole('button', {name: 'Permit holder'}));
   expect(parking.queryByRole('button', {name: 'Balance'})).toBeNull();
