@@ -70,6 +70,23 @@ test('each personal project shows its reference, architecture and available sour
   }
 });
 
+test('all five diagrams have a readable text equivalent and visible labels', () => {
+  render(<App />);
+  const diagrams = [
+    ['Royal Bank of Canada', /LangGraph.*Redis.*Grafana/, 'Elasticsearch'],
+    ['City of Toronto', /Camel.*Lucene/, 'Embeddings'],
+    ['QRPC', /registers.*TCP/, 'Response'],
+    ['Flash Sale', /Redis.*MySQL/, 'Inventory'],
+    ['Smart Parking', /permit.*QR code.*tickets/, 'Gate access'],
+  ];
+  for (const [name, description, label] of diagrams) {
+    const article = screen.getByRole('heading', { name }).closest('article');
+    const diagram = within(article).getByRole('figure');
+    expect(within(diagram).getByRole('img', { name: description })).toBeVisible();
+    expect(diagram).toHaveTextContent(label);
+  }
+});
+
 test('both contact links open the LinkedIn profile without an email fallback', () => {
   const { container } = render(<App />);
   const contactLinks = screen.getAllByRole('link', { name: /get in touch/i });

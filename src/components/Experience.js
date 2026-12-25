@@ -1,7 +1,8 @@
 import React from 'react';
 import { currentRole, experiences, grocery } from '../data';
 import { CompanyLogo } from './CompanyLogo';
-import { CategoryIcon } from '../icons';
+import { Architecture } from './Architecture';
+import { Drawing } from './SketchArt';
 
 const Employer = ({ job }) => (
   <header className="row-data">
@@ -17,21 +18,6 @@ const Employer = ({ job }) => (
       </div>
     ) : <span className="current">Present</span>}
   </header>
-);
-
-const Workflow = ({ job }) => (
-  <figure className="workflow">
-    <figcaption>{job.figure}</figcaption>
-    <ol>
-      {job.path.map(([icon, name, detail]) => (
-        <li key={name}>
-          <CategoryIcon name={icon} aria-hidden />
-          <div><strong>{name}</strong>{detail}</div>
-        </li>
-      ))}
-    </ol>
-    <p><CategoryIcon name="activity" aria-hidden />{job.observation}</p>
-  </figure>
 );
 
 const Feature = ({ feature }) => (
@@ -53,8 +39,16 @@ const Feature = ({ feature }) => (
       ))}
     </div>
     <ol className="service-path" aria-label={feature.label + ' workflow'}>
-      {feature.steps.map(([name, text]) => (
-        <li key={name}><strong>{name}</strong>{text}</li>
+      {feature.steps.map(([art, name, text]) => (
+        <li key={name}>
+          <svg viewBox="0 0 120 84" className="step-art" aria-hidden="true">
+            <Drawing name={art} x={60} y={42} />
+          </svg>
+          <div><strong>{name}</strong>{text}</div>
+          <svg viewBox="0 0 44 22" className="step-arrow" aria-hidden="true">
+            <path d="M3 14Q20 6 40 12M32 4l8 8-10 6" />
+          </svg>
+        </li>
       ))}
     </ol>
   </section>
@@ -92,7 +86,7 @@ export const Experience = () => (
               <ul>{job.bullets.map(text => <li key={text}>{text}</li>)}</ul>
               <p className="stack">{job.stack}</p>
             </div>
-            <Workflow job={job} />
+            <Architecture id={job.id} />
           </div>
         </article>
       ))}

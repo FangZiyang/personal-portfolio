@@ -26,13 +26,6 @@ export const experiences = [
       'I used Elasticsearch APIs to catch and correct malformed results, built Grafana dashboards for task volume, success rates and failures, and migrated CI/CD workflows from Jenkins to GitHub Actions.',
     ],
     stack: 'Python, LangGraph, LangChain, Redis, Elasticsearch, Grafana, GitHub Actions',
-    figure: 'GAIA agent workflow',
-    path: [
-      ['sparkles', 'Run the task', 'LangGraph coordinates the steps.'],
-      ['database', 'Save progress', 'Redis stores the state for recovery.'],
-      ['code', 'Validate output', 'Elasticsearch checks syntax and structure.'],
-    ],
-    observation: 'Grafana tracks outcomes across runs.',
   },
   {
     id: 'toronto',
@@ -48,13 +41,6 @@ export const experiences = [
       'I automated configuration checks and added real-time monitoring to catch deployment issues earlier.',
     ],
     stack: 'Java, Spring Boot, Apache Camel, Apache Lucene, Redis, REST APIs',
-    figure: 'From legacy data to search',
-    path: [
-      ['layers', 'Connect systems', 'Camel routes bring in municipal records.'],
-      ['database', 'Prepare the index', 'Embedding pipelines prepare content for search.'],
-      ['sparkles', 'Retrieve context', 'Lucene finds records for the application.'],
-    ],
-    observation: 'Configuration checks and live monitoring support deployments.',
   },
 ];
 
@@ -80,9 +66,9 @@ export const grocery = {
       contribution: 'I standardized card assembly across 30+ interfaces and replaced three days of manual setup with dynamic rules. At peak load, the service handled 57,000 queries per second with response times under 120 ms.',
       stack: 'Java, Spring Boot, Redis, MySQL, RPC',
       steps: [
-        ['Filter', 'Select eligible products for the page.'],
-        ['Price', 'Apply pricing rules and active promotions.'],
-        ['Display', 'Return consistent data for each layout.'],
+        ['filter', 'Filter', 'Select eligible products for the page.'],
+        ['price', 'Price', 'Apply pricing rules and active promotions.'],
+        ['cards', 'Display', 'Return consistent data for each layout.'],
       ],
       screens: [
         ['cart', 1596, 'Cart suggestions', 'A sold-out cart item appears above suggested noodles at CN¥5.90 and baby bok choy at CN¥1.91.'],
@@ -98,9 +84,9 @@ export const grocery = {
       contribution: 'I coordinated concurrent requests to downstream services and prioritized in-stock products with active promotions. I added a Redis fallback to prevent blank pages, and supported A/B tests, configurable carousels and countdowns.',
       stack: 'Java, Spring Boot, Redis, A/B testing',
       steps: [
-        ['Collect', 'Request stock and promotion data in parallel.'],
-        ['Prioritize', 'Show active deals with available stock first.'],
-        ['Fall back', 'Serve saved content from Redis if needed.'],
+        ['routes', 'Collect', 'Request stock and promotion data in parallel.'],
+        ['rank', 'Prioritize', 'Show active deals with available stock first.'],
+        ['redis', 'Fall back', 'Serve saved content from Redis if needed.'],
       ],
       screens: [
         ['home', 1684, 'Home promotion', 'The home screen shows a countdown for the 10 AM sale and baby cabbage at CN¥5.19.'],
