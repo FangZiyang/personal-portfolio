@@ -5,7 +5,7 @@ import { Architecture } from './Architecture';
 import { Drawing } from './SketchArt';
 
 const Employer = ({ job }) => (
-  <header className="row-data">
+  <header className="row row-data">
     <CompanyLogo logo={job.logo} mono={job.company[0]} alt="" />
     <div className="row-name">
       <h3>{job.company}</h3>
@@ -18,6 +18,15 @@ const Employer = ({ job }) => (
       </div>
     ) : <span className="current">Present</span>}
   </header>
+);
+
+export const Experience = () => (
+  <section className="section resume-list" id="experience" aria-labelledby="experience-title">
+    <h2 id="experience-title">Experience</h2>
+    <div className="rows">
+      {[currentRole, ...experiences, grocery].map(job => <Employer key={job.company} job={job} />)}
+    </div>
+  </section>
 );
 
 const Feature = ({ feature }) => (
@@ -56,9 +65,8 @@ const Feature = ({ feature }) => (
 
 const Grocery = () => (
   <article id="meituan" className="position">
-    <Employer job={grocery} />
     <div className="grocery-heading">
-      <h4>Meituan Grocery</h4>
+      <h3>Meituan Grocery</h3>
       <p>I worked on the services behind product listings and flash sales, from the prices shoppers saw in search to the order of deals when a sale went live.</p>
     </div>
     <dl className="metrics" aria-label="Product list performance">
@@ -71,26 +79,21 @@ const Grocery = () => (
   </article>
 );
 
-export const Experience = () => (
-  <section className="section experience" id="experience" aria-labelledby="experience-title">
-    <h2 id="experience-title">Experience</h2>
-    <div className="rows">
-      <div className="current-row"><Employer job={currentRole} /></div>
-      {experiences.map(job => (
-        <article className="position" key={job.id} id={job.id}>
-          <Employer job={job} />
-          <div className="case-layout">
-            <div className="case-copy">
-              <h4>{job.title}</h4>
-              <p>{job.description}</p>
-              <ul>{job.bullets.map(text => <li key={text}>{text}</li>)}</ul>
-              <p className="stack">{job.stack}</p>
-            </div>
-            <Architecture id={job.id} />
-          </div>
-        </article>
-      ))}
-      <Grocery />
-    </div>
+export const CaseStudies = () => (
+  <section className="section studies" id="case-studies" aria-labelledby="studies-title">
+    <h2 id="studies-title">Case studies</h2>
+    {experiences.map(job => (
+      <article key={job.id} id={job.id} className="position case-layout">
+        <div className="case-copy">
+          <p className="eyeline">{job.company}</p>
+          <h3>{job.title}</h3>
+          <p>{job.description}</p>
+          <ul>{job.bullets.map(text => <li key={text}>{text}</li>)}</ul>
+          <p className="stack">{job.stack}</p>
+        </div>
+        <Architecture id={job.id} />
+      </article>
+    ))}
+    <Grocery />
   </section>
 );

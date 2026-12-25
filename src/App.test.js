@@ -17,14 +17,16 @@ test('introduces Ryan and keeps the current role brief', () => {
 test('past work is readable inline with no disclosure or dialog', () => {
   const { container } = render(<App />);
   const experience = screen.getByRole('region', { name: 'Experience' });
-  for (const name of ['Royal Bank of Canada', 'City of Toronto', 'Meituan']) {
-    const job = within(experience).getByRole('heading', { name }).closest('article');
-    expect(job).toBeVisible();
-    expect(job.querySelector('figure')).toBeVisible();
-  }
-  expect(experience).toHaveTextContent('57,000 queries per second');
-  expect(experience).toHaveTextContent('under 120 ms');
-  expect(experience).toHaveTextContent('30+ interfaces');
+  expect(within(experience).getAllByRole('heading', { level: 3 }).map(h => h.textContent))
+    .toEqual(['LoopX', 'Royal Bank of Canada', 'City of Toronto', 'Meituan']);
+  expect(experience.querySelector('article, figure, ul, p')).toBeNull();
+  expect([...container.querySelectorAll('main > section')].map(section => section.id))
+    .toEqual(['about', 'experience', 'education', 'case-studies', 'projects', 'skills']);
+  const cases = screen.getByRole('region', { name: 'Case studies' });
+  expect(cases).toHaveTextContent('57,000 queries per second');
+  expect(cases).toHaveTextContent('under 120 ms');
+  expect(cases).toHaveTextContent('30+ interfaces');
+  expect(within(cases).queryByRole('button')).toBeNull();
   expect(within(experience).queryByRole('button')).toBeNull();
   expect(container.querySelector('details, dialog, [aria-haspopup="dialog"]')).toBeNull();
 });
@@ -73,8 +75,8 @@ test('each personal project shows its reference, architecture and available sour
 test('all five diagrams have a readable text equivalent and visible labels', () => {
   render(<App />);
   const diagrams = [
-    ['Royal Bank of Canada', /LangGraph.*Redis.*Grafana/, 'Elasticsearch'],
-    ['City of Toronto', /Camel.*Lucene/, 'Embeddings'],
+    ['Keeping AI agents on track', /LangGraph.*Redis.*Grafana/, 'Elasticsearch'],
+    ['Making city records searchable', /Camel.*Lucene/, 'Embeddings'],
     ['QRPC', /registers.*TCP/, 'Response'],
     ['Flash Sale', /Redis.*MySQL/, 'Inventory'],
     ['Smart Parking', /permit.*QR code.*tickets/, 'Gate access'],

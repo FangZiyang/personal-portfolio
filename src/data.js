@@ -164,4 +164,4 @@ export const education = [
   },
 ];
 
-export const navSections = ['About', 'Experience', 'Projects', 'Skills', 'Education'];
+export const navSections = ['About', 'Experience', 'Education', 'Case studies', 'Projects', 'Skills'];

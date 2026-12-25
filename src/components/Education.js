@@ -3,7 +3,7 @@ import { education } from '../data';
 import { CompanyLogo } from './CompanyLogo';
 
 export const Education = () => (
-  <section id="education" className="section split" aria-labelledby="education-title">
+  <section id="education" className="section resume-list" aria-labelledby="education-title">
     <h2 id="education-title">Education</h2>
     <div className="rows">
       {education.map(edu => (

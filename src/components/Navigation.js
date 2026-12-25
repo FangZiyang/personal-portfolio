@@ -2,6 +2,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import { navSections, profile } from '../data';
 import { ArrowRight, LinkedIn } from '../icons';
 
+const sectionId = label => label.toLowerCase().replace(/ /g, '-');
+
 export const Navigation = () => {
   const [active, setActive] = useState('about');
   const [open, setOpen] = useState(false);
@@ -13,11 +15,11 @@ export const Navigation = () => {
     const target = document.getElementById(window.location.hash.slice(1));
     if (target) target.scrollIntoView({ behavior: 'instant' });
 
-    const sections = navSections.map(label => document.getElementById(label.toLowerCase()));
+    const sections = navSections.map(label => document.getElementById(sectionId(label)));
     const update = () => {
       const current = sections.filter(s => s.getBoundingClientRect().top <= window.innerHeight * 0.33);
       const atBottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
-      setActive(atBottom ? 'education' : current.at(-1)?.id || 'about');
+      setActive(atBottom ? sections.at(-1).id : current.at(-1)?.id || 'about');
     };
     update();
     window.addEventListener('scroll', update, { passive: true });
@@ -64,7 +66,7 @@ export const Navigation = () => {
         </button>
         <div id="sections" className={'links' + (open ? ' is-open' : '')}>
           {navSections.map(label => {
-            const id = label.toLowerCase();
+            const id = sectionId(label);
             return (
               <a key={id} href={'#' + id} aria-current={active === id ? 'location' : undefined}
                 onClick={() => setOpen(false)}>
