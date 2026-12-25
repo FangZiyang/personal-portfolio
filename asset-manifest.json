@@ -1,16 +1,17 @@
 {
   "files": {
-    "main.css": "/personal-portfolio/static/css/main.66daba98.css",
-    "main.js": "/personal-portfolio/static/js/main.1a32dc92.js",
+    "main.css": "/personal-portfolio/static/css/main.0e3438a8.css",
+    "main.js": "/personal-portfolio/static/js/main.19f67d33.js",
     "static/media/toronto.webp": "/personal-portfolio/static/media/toronto.4d7870885d97d52dfe77.webp",
     "static/media/source-serif-4.woff2": "/personal-portfolio/static/media/source-serif-4.da846a9954cd5ad35783.woff2",
     "static/media/dm-sans.woff2": "/personal-portfolio/static/media/dm-sans.da968a3388d439c89236.woff2",
+    "static/media/patrick-hand.woff2": "/personal-portfolio/static/media/patrick-hand.e2cad1f4218991d113a5.woff2",
     "index.html": "/personal-portfolio/index.html",
-    "main.66daba98.css.map": "/personal-portfolio/static/css/main.66daba98.css.map",
-    "main.1a32dc92.js.map": "/personal-portfolio/static/js/main.1a32dc92.js.map"
+    "main.0e3438a8.css.map": "/personal-portfolio/static/css/main.0e3438a8.css.map",
+    "main.19f67d33.js.map": "/personal-portfolio/static/js/main.19f67d33.js.map"
   },
   "entrypoints": [
-    "static/css/main.66daba98.css",
-    "static/js/main.1a32dc92.js"
+    "static/css/main.0e3438a8.css",
+    "static/js/main.19f67d33.js"
   ]
 }
