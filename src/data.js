@@ -1,11 +1,8 @@
-import parkingDiagram from './assets/img/parking.jpg';
-
 export const profile = {
   name: 'Ryan Fang',
   location: 'Toronto, ON',
   linkedin: 'https://www.linkedin.com/in/ziyang-fang/',
   github: 'https://github.com/FangZiyang',
-  intro: 'I build backend services and AI infrastructure, with a focus on distributed systems and reliability at scale.',
 };
 
 export const currentRole = {
@@ -14,126 +11,135 @@ export const currentRole = {
   logo: 'loopx.svg',
 };
 
-const diagram = (file, caption) => ({
-  src: process.env.PUBLIC_URL + '/images/' + file + '.png',
-  caption,
-});
-
 export const experiences = [
   {
+    id: 'rbc',
     company: 'Royal Bank of Canada',
     logo: 'rbc.png',
     role: 'Site Reliability Engineering Co-op',
     date: 'Sep 2025 – Apr 2026',
     location: 'Toronto, ON',
-    work: [
-      {
-        title: 'GAIA AI platform',
-        bullets: [
-          'Helped build memory and recovery features for long-running AI agents using Redis and LangGraph, so agents could resume multi-step tasks after interruptions.',
-          'Used Elasticsearch to catch syntax and structural errors in model responses and added Grafana dashboards to track failures, task volume and success rates.',
-          'Migrated CI/CD workflows from Jenkins to GitHub Actions.',
-        ],
-        stack: 'Python, LangGraph, LangChain, Redis, Elasticsearch, Grafana',
-        diagrams: [diagram('rbc', 'Illustration of the GAIA interface and monitoring dashboard')],
-      },
+    title: 'Keeping AI agents on track',
+    description: 'At RBC, I worked on GAIA, a platform where AI agents answer operational questions. A long-running task could span several steps, so the agent needed to remember its progress and recover after an interruption.',
+    bullets: [
+      'I helped implement agent memory, multi-step workflows and streaming responses with LangGraph and Redis.',
+      'I used Elasticsearch APIs to catch and correct malformed results, built Grafana dashboards for task volume, success rates and failures, and migrated CI/CD workflows from Jenkins to GitHub Actions.',
     ],
+    stack: 'Python, LangGraph, LangChain, Redis, Elasticsearch, Grafana, GitHub Actions',
+    figure: 'GAIA agent workflow',
+    path: [
+      ['sparkles', 'Run the task', 'LangGraph coordinates the steps.'],
+      ['database', 'Save progress', 'Redis stores the state for recovery.'],
+      ['code', 'Validate output', 'Elasticsearch checks syntax and structure.'],
+    ],
+    observation: 'Grafana tracks outcomes across runs.',
   },
   {
+    id: 'toronto',
     company: 'City of Toronto',
     logo: 'city.jpg',
     role: 'Software Engineer Co-op',
     date: 'May 2025 – Sep 2025',
     location: 'Toronto, ON',
-    work: [
-      {
-        title: 'Enterprise integration',
-        bullets: [
-          'Connected legacy and modern municipal systems through reusable Apache Camel routes.',
-          'Built infrastructure for semantic search and retrieval-augmented generation using Spring Boot and Apache Lucene.',
-          'Added embedding pipelines, real-time monitoring and automated configuration checks for model deployments.',
-        ],
-        stack: 'Java, Spring Boot, Apache Camel, Apache Lucene, Redis, REST APIs',
-      },
+    title: 'Making city records searchable',
+    description: 'City data lived in systems built years apart. I connected those systems through reusable Apache Camel routes and built infrastructure for semantic search and retrieval-augmented generation.',
+    bullets: [
+      'I built embedding pipelines and integrated Apache Lucene so applications could retrieve relevant records from legacy sources.',
+      'I automated configuration checks and added real-time monitoring to catch deployment issues earlier.',
     ],
-  },
-  {
-    company: 'Meituan',
-    logo: 'meituan.png',
-    role: 'Software Engineer (L5)',
-    date: 'Jul 2022 – Jul 2023',
-    location: 'Beijing, China',
-    work: [
-      {
-        title: 'Product list service',
-        bullets: [
-          'Optimized the service to handle 57,000 queries per second at peak load while keeping response times under 120 ms.',
-          'Unified how products appear across more than 30 service interfaces.',
-          'Replaced three days of manual configuration with dynamic rules for filtering, pricing and promotions.',
-        ],
-        stack: 'Java, Spring Boot, Redis, MySQL, RPC',
-        diagrams: [
-          diagram('meituan-product-1', 'Product cards and display rules'),
-          diagram('meituan-product-2', 'Product list service architecture'),
-        ],
-      },
-      {
-        title: 'Flash sale service',
-        bullets: [
-          'Used Redis to serve fallback content so shoppers could still see the page during traffic spikes.',
-          'Added A/B tests, configurable carousels and countdown timers for promotions.',
-          'Coordinated requests to downstream services to prioritize in-stock items with active discounts.',
-        ],
-        stack: 'Java, Spring Boot, Redis',
-        diagrams: [diagram('meituan-flashsale', 'Flash sale page and aggregation service')],
-      },
+    stack: 'Java, Spring Boot, Apache Camel, Apache Lucene, Redis, REST APIs',
+    figure: 'From legacy data to search',
+    path: [
+      ['layers', 'Connect systems', 'Camel routes bring in municipal records.'],
+      ['database', 'Prepare the index', 'Embedding pipelines prepare content for search.'],
+      ['sparkles', 'Retrieve context', 'Lucene finds records for the application.'],
     ],
+    observation: 'Configuration checks and live monitoring support deployments.',
   },
 ];
 
+export const grocery = {
+  id: 'meituan',
+  company: 'Meituan',
+  logo: 'meituan.png',
+  role: 'Software Engineer (L5)',
+  date: 'Jul 2022 – Jul 2023',
+  location: 'Beijing, China',
+  metrics: [
+    ['57,000', 'Peak queries per second'],
+    ['<120 ms', 'Response time at peak'],
+    ['30+', 'Service interfaces'],
+    ['3 days', 'Manual setup time saved'],
+  ],
+  features: [
+    {
+      id: 'product-list',
+      label: 'Product list service',
+      title: 'One set of rules for every product card',
+      description: 'The same item can appear in a cart recommendation, a search result and a category list. Each screen needs a different layout, but the price and promotion have to agree.',
+      contribution: 'I standardized card assembly across 30+ interfaces and replaced three days of manual setup with dynamic rules. At peak load, the service handled 57,000 queries per second with response times under 120 ms.',
+      stack: 'Java, Spring Boot, Redis, MySQL, RPC',
+      steps: [
+        ['Filter', 'Select eligible products for the page.'],
+        ['Price', 'Apply pricing rules and active promotions.'],
+        ['Display', 'Return consistent data for each layout.'],
+      ],
+      screens: [
+        ['cart', 1596, 'Cart suggestions', 'A sold-out cart item appears above suggested noodles at CN¥5.90 and baby bok choy at CN¥1.91.'],
+        ['search', 1596, 'Search results', 'Search results include chilled rice pudding at CN¥9.90 with a buy-one-get-one offer.'],
+        ['categories', 1684, 'Category list', 'The vegetable list shows baby spinach at CN¥5.19 alongside its regular price of CN¥9.90.'],
+      ],
+    },
+    {
+      id: 'meituan-flash-sale',
+      label: 'Flash sale service',
+      title: 'Keeping a sale live through a traffic spike',
+      description: 'When a new sale opens, shoppers arrive together. The page has to show which offers are live, which items are available and when the next sale begins.',
+      contribution: 'I coordinated concurrent requests to downstream services and prioritized in-stock products with active promotions. I added a Redis fallback to prevent blank pages, and supported A/B tests, configurable carousels and countdowns.',
+      stack: 'Java, Spring Boot, Redis, A/B testing',
+      steps: [
+        ['Collect', 'Request stock and promotion data in parallel.'],
+        ['Prioritize', 'Show active deals with available stock first.'],
+        ['Fall back', 'Serve saved content from Redis if needed.'],
+      ],
+      screens: [
+        ['home', 1684, 'Home promotion', 'The home screen shows a countdown for the 10 AM sale and baby cabbage at CN¥5.19.'],
+        ['sale', 1684, 'Sale windows', 'The 10 AM deals are live, with a countdown and upcoming sales at 3 PM and 7 PM.'],
+        ['offers', 1596, 'Live offers', 'The live feed shows baby napa cabbage at CN¥5.19, a saving of CN¥4.80, with a Buy now button.'],
+      ],
+    },
+  ],
+};
+
 export const projects = [
   {
+    id: 'qrpc',
     title: 'QRPC',
     logo: 'grpc.svg',
     reference: 'gRPC',
-    description: 'Like Google’s gRPC, my Java framework lets an app call a function on another server as if it were local.',
-    stack: 'Java, ZooKeeper, Netty, Protobuf',
-    flow: [
-      ['Discover', 'A client looks up available service providers in ZooKeeper.'],
-      ['Route', 'The load balancer selects a provider. The client encodes the request with Protobuf, Kryo or XML.'],
-      ['Call', 'Netty transports the request and response. A retry policy handles failed calls.'],
-    ],
-    diagrams: [
-      diagram('qrpc-1', 'QRPC framework overview'),
-      diagram('qrpc-2', 'Client, registry and provider components'),
-      diagram('qrpc-3', 'Lifecycle of a single RPC call'),
-    ],
+    description: 'A Java framework for remote calls. Like Google’s gRPC, it lets an application call another service through a local interface.',
+    detail: 'I worked on service discovery and serialization, with pluggable policies for choosing a provider, retrying a failed request and handling an unavailable service.',
+    stack: 'Java, Vert.x, etcd, ZooKeeper, Protobuf',
+    link: 'https://github.com/CodeinMac/qrpc',
   },
   {
+    id: 'flash-sale',
     title: 'Flash Sale',
     logo: 'amazon.png',
     reference: 'Amazon',
-    description: 'A checkout prototype for Amazon-style flash sales. It limits incoming requests and tracks available stock in Redis.',
-    stack: 'Java, Spring Boot, Redis, RabbitMQ',
-    flow: [
-      ['Browse', 'Shoppers can browse products and check the countdown before a sale starts.'],
-      ['Limit demand', 'Rate limits keep a rush of checkout requests from overwhelming the service.'],
-      ['Check stock', 'Redis tracks available inventory as shoppers compete for a limited number of items.'],
-    ],
+    description: 'An independent checkout prototype for Amazon-style limited-time deals. Shoppers can register, browse items and place an order during the sale window.',
+    detail: 'I separated the storefront from the Spring Boot backend. The checkout flow checks the sale window and available inventory before accepting an order.',
+    stack: 'Java, Spring Boot, Redis, MyBatis, MySQL',
     link: profile.github + '/Seckill-Mall',
   },
   {
+    id: 'smart-parking',
     title: 'Smart Parking',
     logo: 'green-p.png',
     reference: 'Green P Parking',
-    description: 'A parking app modeled on Toronto’s Green P experience. Drivers can find a space, reserve it and pay in one place.',
-    stack: 'Java, Spring Boot, MySQL, Redis',
-    flow: [
-      ['Find a space', 'Drivers check live parking availability before choosing a spot.'],
-      ['Reserve', 'Reservations and permits connect the driver to the gate access system.'],
-      ['Pay', 'The payment service handles parking charges and voucher redemption.'],
-    ],
-    diagrams: [{ src: parkingDiagram, caption: 'Parking access, permits and payments' }],
+    description: 'A campus parking system with a familiar Green P–style payment experience. Students and staff use digital permits, while visitors use a QR code.',
+    detail: 'Our team connected gate access, live occupancy, permit renewals and visitor payments. The payment flow accounts for vouchers and outstanding tickets before a visitor leaves.',
+    stack: 'Java, Maven, H2, Docker, Python tests',
   },
 ];
 

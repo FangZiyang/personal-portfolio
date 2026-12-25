@@ -31,16 +31,15 @@
 * { box-sizing: border-box; }
 body, h1, h2, h3, h4, p, ol, ul { margin: 0; }
 a { text-decoration: none; color: inherit; }
-button, summary { cursor: pointer; }
+button { cursor: pointer; }
 button { border: 0; padding: 0; background: none; font: inherit; color: inherit; }
-button, a, summary { -webkit-tap-highlight-color: transparent; }
+button, a { -webkit-tap-highlight-color: transparent; }
 svg { width: 21px; height: 21px; flex-shrink: 0; }
 img { display: block; max-width: 100%; }
 a, button { transition: color .2s, background-color .2s, border-color .2s; }
 a:hover, button:hover { color: var(--blue); }
 :focus-visible { outline: 2px solid var(--blue); outline-offset: 4px; }
 ::selection { background: #c2dcff; color: var(--ink); }
-body:has(dialog[open]) { overflow: hidden; }
 html { scrollbar-gutter: stable; }
 @media (max-width: 760px) {
   :root { --header: 68px; }

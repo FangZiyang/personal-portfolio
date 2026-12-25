@@ -1,39 +1,72 @@
 import { render, screen, within } from '@testing-library/react';
 import App from './App';
 
-test('introduces Ryan with only the current company and job title', () => {
+test('introduces Ryan and keeps the current role brief', () => {
   render(<App />);
   expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Ryan Fang');
   expect(screen.getAllByText('LoopX')).toHaveLength(2);
   expect(screen.getAllByText('LoopX')[0].parentElement).toHaveTextContent('Software Developer at LoopX');
-  const current = within(screen.getByRole('region', { name: 'Experience' })).getByText('LoopX');
-  expect(current.parentElement).toHaveTextContent('Software Developer');
-  expect(current.closest('details')).toBeNull();
+  const jobs = within(screen.getByRole('region', { name: 'Experience' }));
+  const current = jobs.getByRole('heading', { name: 'LoopX' }).closest('header');
+  expect(current).toHaveTextContent('Software Developer');
+  expect(current).toHaveTextContent('Present');
+  expect(current.querySelector('p, ul, figure')).toBeNull();
+  expect(screen.getByRole('link', { name: 'Meituan' })).toHaveAttribute('href', '#meituan');
 });
 
-test('only previous roles have details, with both Meituan services together', () => {
-  render(<App />);
-  const section = screen.getByRole('region', { name: 'Experience' });
-  const summaries = section.querySelectorAll('summary');
-  expect(summaries).toHaveLength(3);
-  expect(summaries[0]).toHaveTextContent('Royal Bank of Canada');
-  expect(summaries[1]).toHaveTextContent('City of Toronto');
-  expect(summaries[2]).toHaveTextContent('Meituan');
-  expect(summaries[2].parentElement).toHaveTextContent('57,000 queries per second');
-  expect(summaries[2].parentElement).toHaveTextContent('Flash sale service');
+test('past work is readable inline with no disclosure or dialog', () => {
+  const { container } = render(<App />);
+  const experience = screen.getByRole('region', { name: 'Experience' });
+  for (const name of ['Royal Bank of Canada', 'City of Toronto', 'Meituan']) {
+    const job = within(experience).getByRole('heading', { name }).closest('article');
+    expect(job).toBeVisible();
+    expect(job.querySelector('figure')).toBeVisible();
+  }
+  expect(experience).toHaveTextContent('57,000 queries per second');
+  expect(experience).toHaveTextContent('under 120 ms');
+  expect(experience).toHaveTextContent('30+ interfaces');
+  expect(within(experience).queryByRole('button')).toBeNull();
+  expect(container.querySelector('details, dialog, [aria-haspopup="dialog"]')).toBeNull();
 });
 
-test('each project has an accessible detail trigger and a matching dialog', () => {
+test('the English grocery screens are visible in context with the currency identified', () => {
   render(<App />);
-  const section = screen.getByRole('region', { name: 'Personal projects' });
-  const references = { QRPC: 'gRPC', 'Flash Sale': 'Amazon', 'Smart Parking': 'Green P Parking' };
-  for (const [name, reference] of Object.entries(references)) {
-    const trigger = within(section).getByRole('button', { name: 'Explore ' + name });
-    expect(trigger).toHaveAttribute('aria-haspopup', 'dialog');
-    const dialog = trigger.closest('article').querySelector('dialog');
-    expect(dialog).toHaveAttribute('aria-label', name);
-    expect(within(trigger).getByAltText(reference)).toBeInTheDocument();
-    expect(within(dialog).getByAltText(reference)).toBeInTheDocument();
+  expect(screen.getByText(/English recreations/)).toHaveTextContent('Chinese yuan (CN¥)');
+  const paths = {
+    'Product list service': ['cart', 'search', 'categories'],
+    'Flash sale service': ['home', 'sale', 'offers'],
+  };
+  for (const [name, files] of Object.entries(paths)) {
+    const section = within(screen.getByRole('region', { name }));
+    const images = section.getAllByRole('img');
+    expect(images).toHaveLength(3);
+    files.forEach((file, index) => {
+      expect(images[index]).toBeVisible();
+      expect(images[index].src).toContain('/meituan/' + file + '.webp');
+      expect(images[index].alt).toMatch(/[a-z]/i);
+      expect(images[index]).toHaveAttribute('width', '768');
+      expect(images[index]).toHaveAttribute('height');
+    });
+    expect(section.getByRole('list', { name: name + ' workflow' })).toBeVisible();
+  }
+});
+
+test('each personal project shows its reference, architecture and available source inline', () => {
+  render(<App />);
+  const section = within(screen.getByRole('region', { name: 'Personal projects' }));
+  expect(section.queryByRole('button')).toBeNull();
+  const projects = [
+    ['QRPC', 'gRPC', 'Vert.x transport over TCP', 'https://github.com/CodeinMac/qrpc'],
+    ['Flash Sale', 'Amazon', 'Check sale window', 'https://github.com/FangZiyang/Seckill-Mall'],
+    ['Smart Parking', 'Green P Parking', 'Gate access'],
+  ];
+  for (const [name, logo, note, url] of projects) {
+    const project = within(section.getByRole('heading', { name }).closest('article'));
+    expect(project.getByAltText(logo)).toBeVisible();
+    expect(project.getByRole('figure')).toHaveTextContent(note);
+    const source = project.queryByRole('link', { name: 'View on GitHub' });
+    if (url) expect(source).toHaveAttribute('href', url);
+    else expect(source).toBeNull();
   }
 });
 

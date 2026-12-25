@@ -37,7 +37,9 @@ export const Hero = () => (
       <p className="role">
         {currentRole.role} at <strong>{currentRole.company}</strong>
       </p>
-      <p className="summary">{profile.intro}</p>
+      <p className="summary">
+        I build backend services and AI infrastructure. At <a href="#meituan">Meituan</a>, I optimized a grocery service that handled 57,000 queries per second.
+      </p>
       <div className="actions">
         <a className="primary" href="#experience">
           View experience <ArrowDown aria-hidden />
