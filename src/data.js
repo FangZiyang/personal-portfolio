@@ -111,7 +111,7 @@ export const projects = [
   {
     id: 'flash-sale',
     title: 'Flash Sale',
-    logo: 'amazon.png',
+    logo: 'amazon.webp',
     reference: 'Amazon',
     description: 'An independent checkout prototype for Amazon-style limited-time deals. Shoppers can register, browse items and place an order during the sale window.',
     detail: 'I separated the storefront from the Spring Boot backend. The checkout flow checks the sale window and available inventory before accepting an order.',
@@ -121,7 +121,7 @@ export const projects = [
   {
     id: 'smart-parking',
     title: 'Smart Parking',
-    logo: 'green-p.png',
+    logo: 'green-p.webp',
     reference: 'Green P Parking',
     description: 'A campus parking system with a familiar Green P–style payment experience. Students and staff use digital permits, while visitors use a QR code.',
     detail: 'Our team connected gate access, live occupancy, permit renewals and visitor payments. The payment flow accounts for vouchers and outstanding tickets before a visitor leaves.',

@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import App from './App';
 
 test('introduces Ryan and keeps the current role brief', () => {
@@ -11,7 +11,10 @@ test('introduces Ryan and keeps the current role brief', () => {
   expect(current).toHaveTextContent('Software Developer');
   expect(current).toHaveTextContent('Present');
   expect(current.querySelector('p, ul, figure')).toBeNull();
-  expect(screen.getByRole('link', { name: 'Meituan' })).toHaveAttribute('href', '#meituan');
+  expect(screen.getAllByRole('link', { name: 'Meituan' })).toHaveLength(2);
+  for (const [name, id] of [['Meituan', 'meituan'], ['Royal Bank of Canada', 'rbc'], ['City of Toronto', 'toronto']]) {
+    expect(jobs.getByRole('link', { name })).toHaveAttribute('href', '#' + id);
+  }
 });
 
 test('past work is readable inline with no disclosure or dialog', () => {
@@ -26,7 +29,8 @@ test('past work is readable inline with no disclosure or dialog', () => {
   expect(cases).toHaveTextContent('57,000 queries per second');
   expect(cases).toHaveTextContent('under 120 ms');
   expect(cases).toHaveTextContent('30+ interfaces');
-  expect(within(cases).queryByRole('button')).toBeNull();
+  expect(within(cases).getAllByRole('figure').length).toBeGreaterThan(1);
+  expect(cases.querySelector('button[aria-expanded]')).toBeNull();
   expect(within(experience).queryByRole('button')).toBeNull();
   expect(container.querySelector('details, dialog, [aria-haspopup="dialog"]')).toBeNull();
 });
@@ -55,8 +59,9 @@ test('the English grocery screens are visible in context with the currency ident
 
 test('each personal project shows its reference, architecture and available source inline', () => {
   render(<App />);
-  const section = within(screen.getByRole('region', { name: 'Personal projects' }));
-  expect(section.queryByRole('button')).toBeNull();
+  const region = screen.getByRole('region', { name: 'Personal projects' });
+  const section = within(region);
+  expect(region.querySelector('button[aria-expanded]')).toBeNull();
   const projects = [
     ['QRPC', 'gRPC', 'Vert.x transport over TCP', 'https://github.com/CodeinMac/qrpc'],
     ['Flash Sale', 'Amazon', 'Check sale window', 'https://github.com/FangZiyang/Seckill-Mall'],
@@ -99,4 +104,46 @@ test('both contact links open the LinkedIn profile without an email fallback', (
     expect(link).toHaveAttribute('rel', expect.stringContaining('noopener'));
   }
   expect(container.querySelector('a[href^="mailto:"]')).toBeNull();
+});
+
+test('the lead illustration uses responsive sources and the work link skips to visible examples', () => {
+  render(<App />);
+  expect(screen.getByRole('link', {name: 'Explore my work'})).toHaveAttribute('href', '#case-studies');
+  expect(screen.getByRole('link', {name: 'AI agents'})).toHaveAttribute('href', '#rbc');
+  const image = screen.getByAltText(/robot coding/);
+  expect(image.closest('picture').querySelector('source').srcset).toContain('840w');
+  expect(image).toHaveAttribute('fetchpriority', 'high');
+  expect(screen.getByAltText('Amazon')).toHaveAttribute('loading', 'lazy');
+});
+
+test('a flow can be paused, stepped through and replayed without hiding the diagram', () => {
+  render(<App />);
+  const figure = screen.getByRole('heading', {name: 'QRPC'}).closest('article').querySelector('figure');
+  const flow = within(figure);
+  const action = name => fireEvent.click(flow.getByRole('button', {name}));
+  action('Retry on timeout');
+  action('Timeout');
+  expect(flow.getByText(/misses the deadline/)).toBeVisible();
+  expect(flow.getByRole('img')).toBeVisible();
+  action(/Play How/);
+  fireEvent.animationEnd(figure.querySelector('.elapsed'));
+  expect(flow.getByRole('button', {name: 'Retry'})).toHaveAttribute('aria-pressed', 'true');
+  action(/Pause How/);
+  action(/Play How/);
+  fireEvent.animationEnd(figure.querySelector('.elapsed'));
+  fireEvent.animationEnd(figure.querySelector('.elapsed'));
+  action(/Replay How/);
+  expect(flow.getByRole('button', {name: 'Register'})).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('the sold-out path skips persistence and a permit holder skips visitor payment', () => {
+  render(<App />);
+  const example = title => within(screen.getByRole('heading', {name: title}).closest('article'));
+  const sale = example('Flash Sale');
+  fireEvent.click(sale.getByRole('button', {name: 'Sold out'}));
+  expect(sale.queryByRole('button', {name: 'Order'})).toBeNull();
+  const parking = example('Smart Parking');
+  fireEvent.click(parking.getByRole('button', {name: 'Permit holder'}));
+  expect(parking.queryByRole('button', {name: 'Balance'})).toBeNull();
+  expect(parking.getByRole('button', {name: 'Enter lot'})).toBeVisible();
 });

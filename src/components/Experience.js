@@ -3,12 +3,17 @@ import { currentRole, experiences, grocery } from '../data';
 import { CompanyLogo } from './CompanyLogo';
 import { Architecture } from './Architecture';
 import { Drawing } from './SketchArt';
+import { ArrowRight } from '../icons';
 
 const Employer = ({ job }) => (
   <header className="row row-data">
     <CompanyLogo logo={job.logo} mono={job.company[0]} alt="" />
     <div className="row-name">
-      <h3>{job.company}</h3>
+      <h3>
+        {job === currentRole ? job.company : (
+          <a href={'#' + job.id}>{job.company}<ArrowRight aria-hidden /></a>
+        )}
+      </h3>
       <span>{job.role}</span>
     </div>
     {job.date ? (
@@ -29,6 +34,8 @@ export const Experience = () => (
   </section>
 );
 
+const screens = process.env.PUBLIC_URL + '/meituan/';
+
 const Feature = ({ feature }) => (
   <section id={feature.id} className="feature" aria-label={feature.label}>
     <div className="feature-story">
@@ -41,7 +48,9 @@ const Feature = ({ feature }) => (
     <div className="screens">
       {feature.screens.map(([file, height, name, alt]) => (
         <figure key={file} style={{ '--ratio': 768 / height }}>
-          <img src={process.env.PUBLIC_URL + '/meituan/' + file + '.webp'}
+          <img src={screens + file + '.webp'}
+            srcSet={screens + file + '-384.webp 384w, ' + screens + file + '.webp 768w'}
+            sizes="(max-width: 640px) min(82vw, 300px), (max-width: 1140px) 28vw, 215px"
             width="768" height={height} alt={alt} loading="lazy" decoding="async" />
           <figcaption>{name}</figcaption>
         </figure>

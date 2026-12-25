@@ -10,7 +10,8 @@ export const Projects = () => (
       <article key={project.id} id={project.id} className="project">
         <div className="project-copy">
           <div className={'project-art ' + project.id}>
-            <img src={process.env.PUBLIC_URL + '/icon/' + project.logo} alt={project.reference} />
+            <img src={process.env.PUBLIC_URL + '/icon/' + project.logo} alt={project.reference}
+              loading="lazy" decoding="async" />
           </div>
           <h3>{project.title}</h3>
           <p>{project.description}</p>

@@ -7,6 +7,8 @@
 
 .architecture {
   --sketch-ink: #213553;
+  --playback: paused;
+  --tick: 3.6s;
   background: radial-gradient(#38547d18 .85px, transparent 1px) 0 0 / 16px 16px, #fffefa;
   border: 1px solid #d9dfe4;
   border-radius: 17px;
@@ -14,6 +16,10 @@
   padding: 22px 24px 19px;
 }
 .architecture figcaption {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
   font-size: 18px;
   color: var(--ink);
   font-weight: 650;
@@ -47,12 +53,82 @@
 }
 .sketch.compact .edge-label { font-size: 19.5px; }
 .sketch .edge-label[stroke="none"] { stroke: none; }
-.architecture > p {
-  padding-top: 14px;
-  border-top: 1px dashed #c5cfd8;
+.architecture[data-running="true"] { --playback: running; }
+.transport {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  gap: 5px;
+  min-width: 84px;
+  min-height: 36px;
+  border: 1px solid #c7d8e9;
+  border-radius: 22px;
+  font-size: 13px;
+  color: #1f5596;
+  background: #f4f9ff;
+}
+.transport svg { width: 15px; height: 15px; }
+.transport:hover { background: #dfedff; }
+.scenarios {
+  display: inline-flex;
+  padding: 3px;
+  max-width: 100%;
+  border-radius: 10px;
+  background: #e9eef2;
+  margin-top: 12px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.scenarios button { padding: 7px 13px; line-height: 1.35; border-radius: 8px; }
+.scenarios [aria-pressed=true] {
+  background: white;
+  color: var(--blue);
+  box-shadow: 0 1px 5px #1529441a, 0 0 0 1px #1529440a;
+}
+.trace { display: flex; gap: 6px; margin-top: 6px; }
+.trace button {
+  flex: 1 1 auto;
+  padding: 10px 0 8px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.35;
+  font-weight: 600;
+  text-align: left;
+}
+.trace button:hover, .trace [aria-pressed=true] { color: var(--blue); }
+.track, .elapsed { display: block; height: 4px; border-radius: 8px; }
+.track { background: #dee4e9; margin-bottom: 9px; }
+.trace button:hover .track { background: #b9cfe6; }
+.trace [aria-pressed=true] .track { background: #b7d7fb; }
+.elapsed {
+  background: var(--blue);
+  transform-origin: left;
+  animation: step-progress var(--tick) linear both var(--playback);
+}
+.packet { animation: follow-connector var(--tick) ease-in-out both var(--playback); }
+.architecture[data-status="paused"] [aria-pressed=true] .track { background: #81b5f4; }
+@keyframes step-progress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@keyframes follow-connector {
+  0% { stroke-dashoffset: -1; opacity: 0; }
+  10%, 65% { opacity: 1; }
+  76%, 100% { stroke-dashoffset: -98; opacity: 0; }
+}
+/* Reserve the tallest caption without an arbitrary height or truncation. */
+.step-notes {
+  display: grid;
+  padding-top: 4px;
   font-size: 14px;
   line-height: 1.55;
   text-wrap: pretty;
+}
+.step-notes p { grid-area: 1 / 1; }
+.step-notes [aria-hidden=true] { visibility: hidden; }
+@media (prefers-reduced-motion: reduce) {
+  .transport, .packet { display: none; }
 }
 @media (max-width: 1000px) {
   .architecture { padding: 20px 17px 16px; }
@@ -61,8 +137,13 @@
   .architecture { padding: 18px 14px 15px; }
   .architecture figcaption { font-size: 17px; }
   .sketch-frame { margin: 12px -8px; }
+  .trace { gap: 5px; }
+  .trace button { font-size: 12px; }
+  .transport { min-width: 76px; }
+  .scenarios button { padding-inline: 10px; }
 }
 @media (max-width: 370px) {
   .architecture { padding-inline: 10px; }
   .sketch-frame { margin-inline: -9px; }
+  .trace button { font-size: 11px; }
 }
