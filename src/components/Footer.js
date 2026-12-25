@@ -1,61 +1,24 @@
 import React from 'react';
 import { profile } from '../data';
-import { RollingText } from './RollingText';
-import { ArrowRight, Mail, LinkedIn, Github } from '../icons';
+import { ArrowRight, ArrowDown, LinkedIn } from '../icons';
 
-export const Footer = () => {
-  const year = new Date().getFullYear();
-
-  return (
-    <footer className="footer" id="contact">
-      <div className="container">
-        <div className="footer__cta reveal">
-          <span className="eyebrow">
-            <span className="dot" /> Based in Toronto, ON
-          </span>
-          <h2 className="footer__headline">
-            Let's build something <span className="gradient-text">great</span>.
-          </h2>
-          <p className="footer__sub">
-            Always happy to talk backend systems, AI infrastructure, or an idea you want to ship.
-            The fastest way to reach me is email.
-          </p>
-
-          <div className="footer__actions">
-            <a href={`mailto:${profile.email}`} className="btn btn-primary magnetic roll-trigger">
-              <Mail /> <RollingText text={profile.email} />
-            </a>
-            <a
-              href={profile.linkedin}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn btn-ghost magnetic roll-trigger"
-            >
-              <LinkedIn width={18} height={18} /> <RollingText text="LinkedIn" />{' '}
-              <ArrowRight width={15} height={15} />
-            </a>
-          </div>
-
-          <div className="footer__links">
-            <a href={profile.github} target="_blank" rel="noopener noreferrer" className="nav__icon magnetic" aria-label="GitHub">
-              <Github width={18} height={18} />
-            </a>
-            <a href={profile.linkedin} target="_blank" rel="noopener noreferrer" className="nav__icon magnetic" aria-label="LinkedIn">
-              <LinkedIn width={18} height={18} />
-            </a>
-            <a href={`mailto:${profile.email}`} className="nav__icon magnetic" aria-label="Email">
-              <Mail width={18} height={18} />
-            </a>
-          </div>
-        </div>
-
-        <div className="footer__bottom">
-          <span className="footer__brand">
-            <span className="nav__brand-mark">RF</span> {profile.fullName}
-          </span>
-          <span className="footer__copy">© {year} · Designed &amp; built with care.</span>
-        </div>
-      </div>
-    </footer>
-  );
-};
+export const Footer = () => (
+  <footer className="container" id="contact">
+    <h2 className="section">
+      <a className="contact" href={profile.linkedin} target="_blank" rel="noopener noreferrer">
+        Get in touch
+        <svg className="flourish" viewBox="0 0 300 60" fill="none" aria-hidden>
+          <path d="M4 40C60 3 127 11 120 36C112 67 60 47 100 23C153 -8 207 58 292 19M273 16L294 18L281 34"
+            stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+        <span className="linkedin-button">
+          <LinkedIn aria-hidden />LinkedIn<ArrowRight className="diagonal" aria-hidden />
+        </span>
+      </a>
+    </h2>
+    <div className="baseline">
+      <span>© {new Date().getFullYear()} {profile.name}</span>
+      <a href="#home">Back to top <ArrowDown aria-hidden /></a>
+    </div>
+  </footer>
+);

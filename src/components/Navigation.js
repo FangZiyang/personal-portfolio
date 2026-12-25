@@ -1,104 +1,79 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { navSections, profile } from '../data';
-import { useActiveSection, useScrollProgress } from '../hooks';
-import { RollingText } from './RollingText';
-import { LinkedIn, Github } from '../icons';
-
-const scrollToId = (id) => {
-  const el = document.getElementById(id);
-  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-};
+import { ArrowRight, LinkedIn } from '../icons';
 
 export const Navigation = () => {
-  const [scrolled, setScrolled] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
-  const ids = useMemo(() => navSections.map((s) => s.id), []);
-  const active = useActiveSection(ids);
-  const progress = useScrollProgress();
+  const [active, setActive] = useState('about');
+  const [open, setOpen] = useState(false);
+  const toggle = useRef(null);
+  const header = useRef(null);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    // The initial fragment may arrive before React has mounted the sections.
+    const target = document.getElementById(window.location.hash.slice(1));
+    if (target) target.scrollIntoView({ behavior: 'instant' });
+
+    const sections = navSections.map(label => document.getElementById(label.toLowerCase()));
+    const update = () => {
+      const current = sections.filter(s => s.getBoundingClientRect().top <= window.innerHeight * 0.33);
+      const atBottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+      setActive(atBottom ? 'education' : current.at(-1)?.id || 'about');
+    };
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    return () => {
+      window.removeEventListener('scroll', update);
+      window.removeEventListener('resize', update);
+    };
   }, []);
 
   useEffect(() => {
-    document.body.style.overflow = menuOpen ? 'hidden' : '';
-    return () => {
-      document.body.style.overflow = '';
+    if (!open) return;
+    const outside = event => {
+      if (!header.current.contains(event.target)) setOpen(false);
     };
-  }, [menuOpen]);
-
-  const go = (id) => {
-    setMenuOpen(false);
-    scrollToId(id);
-  };
+    const escape = event => {
+      if (event.key === 'Escape') {
+        setOpen(false);
+        toggle.current.focus();
+      }
+    };
+    document.addEventListener('pointerdown', outside);
+    document.addEventListener('focusin', outside);
+    document.addEventListener('keydown', escape);
+    return () => {
+      document.removeEventListener('pointerdown', outside);
+      document.removeEventListener('focusin', outside);
+      document.removeEventListener('keydown', escape);
+    };
+  }, [open]);
 
   return (
-    <>
-      <div className="scroll-progress" style={{ transform: `scaleX(${progress})` }} />
-
-      <header className={`nav ${scrolled ? 'nav--scrolled' : ''}`}>
-        <nav className="nav__inner">
-          <button className="nav__brand" onClick={() => go('home')} aria-label="Back to top">
-            <span className="nav__brand-mark">RF</span>
-            <span className="nav__brand-text">{profile.name}</span>
-          </button>
-
-          <div className="nav__links">
-            {navSections.map((s) => (
-              <button
-                key={s.id}
-                className={`nav__link roll-trigger ${active === s.id ? 'is-active' : ''}`}
-                onClick={() => go(s.id)}
-              >
-                <RollingText text={s.label} />
-              </button>
-            ))}
-          </div>
-
-          <div className="nav__actions">
-            <a href={profile.linkedin} target="_blank" rel="noopener noreferrer" className="nav__icon magnetic" aria-label="LinkedIn">
-              <LinkedIn width={17} height={17} />
-            </a>
-            <a href={profile.github} target="_blank" rel="noopener noreferrer" className="nav__icon magnetic" aria-label="GitHub">
-              <Github width={17} height={17} />
-            </a>
-            <button className="nav__cta magnetic roll-trigger" onClick={() => go('contact')}>
-              <RollingText text="Let's talk" />
-            </button>
-          </div>
-
-          <button
-            className={`nav__burger ${menuOpen ? 'is-open' : ''}`}
-            onClick={() => setMenuOpen((v) => !v)}
-            aria-label="Toggle menu"
-          >
-            <span />
-            <span />
-          </button>
-        </nav>
-      </header>
-
-      <div className={`mobile-menu ${menuOpen ? 'is-open' : ''}`}>
-        {navSections.map((s) => (
-          <button key={s.id} className="mobile-menu__link" onClick={() => go(s.id)}>
-            {s.label}
-          </button>
-        ))}
-        <button className="btn btn-primary mobile-menu__cta" onClick={() => go('contact')}>
-          Let's talk
+    <header className="header" ref={header}>
+      <nav className="container nav" aria-label="Main">
+        <a href="#home" onClick={() => setOpen(false)} aria-label="Ryan Fang, home" className="brand">
+          RF<span>.</span>
+        </a>
+        <a href={profile.linkedin} target="_blank" rel="noopener noreferrer" className="contact-link" onClick={() => setOpen(false)}>
+          <LinkedIn aria-hidden /> Get in touch <ArrowRight className="diagonal" aria-hidden />
+        </a>
+        <button className="menu" ref={toggle} aria-label={open ? 'Close menu' : 'Open menu'}
+          aria-expanded={open} aria-controls="sections" onClick={() => setOpen(!open)}>
+          <span /><span />
         </button>
-        <div className="mobile-menu__social">
-          <a href={profile.linkedin} target="_blank" rel="noopener noreferrer" className="nav__icon">
-            <LinkedIn width={18} height={18} />
-          </a>
-          <a href={profile.github} target="_blank" rel="noopener noreferrer" className="nav__icon">
-            <Github width={18} height={18} />
-          </a>
+        <div id="sections" className={'links' + (open ? ' is-open' : '')}>
+          {navSections.map(label => {
+            const id = label.toLowerCase();
+            return (
+              <a key={id} href={'#' + id} aria-current={active === id ? 'location' : undefined}
+                onClick={() => setOpen(false)}>
+                {label}
+              </a>
+            );
+          })}
         </div>
-      </div>
-    </>
+      </nav>
+    </header>
   );
 };
