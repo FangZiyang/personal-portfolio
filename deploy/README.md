@@ -16,7 +16,15 @@ The script uploads the built assets and the deployment files into a new director
 
 ## Routing and verification
 
-The website listens on `http://127.0.0.1:8443` on the server. The listener is private and speaks HTTP. Terminate public HTTPS at an authenticated reverse proxy or tunnel before routing requests to this listener. Do not publish that HTTP socket directly. No process here binds host ports 80 or 443.
+Cloudflare handles public HTTPS for `ryanfang.cc.cd` and redirects HTTP to HTTPS. A proxied root record points to the portfolio tunnel. The tunnel forwards requests to `http://127.0.0.1:8443` over the server's loopback interface. Keep this listener private and leave host ports 80 and 443 available for other services. Regular website releases leave the tunnel and DNS in place.
+
+The systemd service `ryan-portfolio-tunnel` runs independently of Compose. Only the tunnel's own credentials belong in the private `connector` directory, outside the web root. Keep Cloudflare account credentials off the server. Check the connector and origin on the host with these commands.
+
+```sh
+systemctl is-active ryan-portfolio-tunnel
+curl -fsS http://127.0.0.1:20991/ready
+curl -fsSI http://127.0.0.1:8443/
+```
 
 To preview privately, open a local forward and visit `http://127.0.0.1:18443/` on the same computer.
 
@@ -24,7 +32,7 @@ To preview privately, open a local forward and visit `http://127.0.0.1:18443/` o
 ssh -N -L 127.0.0.1:18443:127.0.0.1:8443 <host>
 ```
 
-Verify the public hostname, certificate, redirect and static assets separately after a routing change. Do not cache HTML indefinitely. Only files under `/static/` have content hashes. The `/_count/` endpoint must accept same-origin POST requests.
+After a routing change, check that `http://ryanfang.cc.cd/` redirects to HTTPS and that `https://ryanfang.cc.cd/visits.js` returns the counter script. HTML uses `no-cache` for revalidation and `no-transform` to keep proxies from adding another analytics script. Only files under `/static/` have content hashes. The `/_count/` endpoint must accept same-origin POST requests.
 
 ## Traffic report
 
